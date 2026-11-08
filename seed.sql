@@ -13,6 +13,13 @@
 insert into public.games
   (slug, title, subtitle, emoji, url, score_label, score_order, max_score, sort_order)
 values
+  ('claw-machine',
+   'תפוס ת''פרס',
+   '30 שניות — כוונו את הטופר ותפסו כמה שיותר פרסים',
+   '🧸',
+   'https://gilmagnum.github.io/Claw-Machine/',
+   'נקודות', 'desc', 1000000, 3),
+
   ('hoops',
    'סל הרחוב',
    'מושכים לכיוון הסל — שלוש קליעות ברצף ומצב אש',

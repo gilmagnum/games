@@ -27,7 +27,7 @@ jobs:
           for i in 1 2 3; do
             code=$(curl -sS -o /tmp/out.json -w '%{http_code}' -X POST "$URL/rest/v1/rpc/hub_leaderboards" \
               -H "apikey: $KEY" -H "Authorization: Bearer $KEY" \
-              -H 'Content-Type: application/json' -d '{}')
+              -H 'Content-Type: application/json' -d '{"p_per_game":3}')
             echo "request $i -> HTTP $code, $(wc -c < /tmp/out.json) bytes"
             test "$code" = '200' || { head -c 300 /tmp/out.json; exit 1; }
             sleep 5

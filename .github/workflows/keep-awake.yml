@@ -1,0 +1,34 @@
+# arcAId's Supabase project is on the free plan, which pauses a project after about a week
+# with no database activity. This is that activity: a few real reads of the hub's leaderboard
+# RPC twice a day, from GitHub's own runners, so the boards are never found paused.
+#
+# The key is not a secret: it is the publishable key already served to every visitor in
+# config.js, which is why this job reads it from there instead of keeping its own copy.
+name: keep the leaderboard awake
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+    - cron: '41 18 * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: read the hub leaderboards
+        run: |
+          set -euo pipefail
+          CFG=$(curl -sS --fail https://gilmagnum.github.io/games/config.js)
+          URL=$(printf '%s' "$CFG" | grep -o "supabaseUrl: '[^']*'" | cut -d"'" -f2)
+          KEY=$(printf '%s' "$CFG" | grep -o "supabaseKey: '[^']*'" | cut -d"'" -f2)
+          test -n "$URL" && test -n "$KEY" || { echo 'could not read config.js'; exit 1; }
+          echo "pinging $URL"
+          for i in 1 2 3; do
+            code=$(curl -sS -o /tmp/out.json -w '%{http_code}' -X POST "$URL/rest/v1/rpc/hub_leaderboards" \
+              -H "apikey: $KEY" -H "Authorization: Bearer $KEY" \
+              -H 'Content-Type: application/json' -d '{}')
+            echo "request $i -> HTTP $code, $(wc -c < /tmp/out.json) bytes"
+            test "$code" = '200' || { head -c 300 /tmp/out.json; exit 1; }
+            sleep 5
+          done
